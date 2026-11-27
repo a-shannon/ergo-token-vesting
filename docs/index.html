@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ergo Token Vesting — Cliff Linear Vault &amp; Milestone Grants Lab</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #0f172a; --panel2: #151f38; --border: #253459;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --bad: #ef4444; --warn: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at top center, #112e32 0%, var(--bg) 52%); color: var(--text); line-height: 1.55; }
+    header { padding: 34px 24px 24px; border-bottom: 1px solid var(--border); background: rgba(7,11,20,0.9); }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+    .badge.green { background: rgba(34,197,94,0.16); color: #86efac; border-color: rgba(34,197,94,0.45); }
+    h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0; max-width: 820px; font-size: 15px; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 20px; }
+    .metric { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+    .metric .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric .v { font-size: 21px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .metric .s { font-size: 12px; color: #86efac; }
+    main { max-width: 1120px; margin: 24px auto 52px; padding: 0 24px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .panel { background: var(--panel2); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+    h2 { margin: 0 0 8px; font-size: 20px; }
+    p.desc { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+    .box { font-family: var(--mono); font-size: 12px; background: #0a1020; border: 1px solid #1e2d4f; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+    .bar { height: 20px; border-radius: 999px; overflow: hidden; display: flex; background: #0a1020; border: 1px solid #24355a; margin: 10px 0; }
+    .b-claimed { background: #38bdf8; } .b-earned { background: #22c55e; } .b-locked { background: #334155; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 10px; margin-bottom: 4px; text-transform: uppercase; }
+    input[type=range] { width: 100%; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .btn { border: none; border-radius: 8px; padding: 9px 14px; font-weight: 800; font-size: 13px; cursor: pointer; background: var(--accent); color: #051324; }
+    .btn.ok { background: var(--ok); color: #03210e; }
+    .btn.warn { background: var(--warn); color: #1f1302; }
+    .btn.bad { background: var(--bad); color: #fff; }
+    .btn.sec { background: #1e2d4f; color: #e2e8f0; }
+    .console { background: #060a13; border: 1px solid #1e2d4f; border-radius: 12px; padding: 13px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; max-height: 250px; overflow-y: auto; margin-top: 12px; }
+    .okt { color: #86efac; } .badt { color: #fca5a5; } .infot { color: #7dd3fc; } .warnt { color: #fde68a; }
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 20px; border-top: 1px solid var(--border); }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="badges">
+      <span class="badge">Ergo Sigma v6 (treeVersion = 3)</span>
+      <span class="badge green">2 / 2 Byte-for-Byte Verified on ergo-6.0.3.jar</span>
+      <span class="badge">Earned-Safe DAO Clawback · 2-of-3 Milestone Grants · MIT</span>
+    </div>
+    <h1>Ergo Token Vesting — Cliff Linear Vault &amp; Milestone Grants</h1>
+    <p class="sub">
+      Drag the block-height slider across a 100,000-token schedule (25% cliff, linear unlock) and test why a revocable DAO clawback can NEVER steal already-earned tokens—plus simulate a 2-of-3 committee milestone grant escrow with 0-sig abandoned recovery.
+    </p>
+    <div class="metrics">
+      <div class="metric"><div class="k">CliffLinearVestingVault</div><div class="v">598 B · 0.07%</div><div class="s">Hard cliff + exact BigInt linear release</div></div>
+      <div class="metric"><div class="k">Fair DAO Clawback</div><div class="v">635 cost (0.06%)</div><div class="s">100% earned tokens forced to user!</div></div>
+      <div class="metric"><div class="k">MilestoneGrantEscrow</div><div class="v">501 B · 0.15%</div><div class="s">2-of-3 committee + 32B proof hash</div></div>
+      <div class="metric"><div class="k">Abandoned DAO Refund</div><div class="v">144 cost (0.01%)</div><div class="s">0 B proof (0 signatures!)</div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid2">
+    <section class="panel">
+      <h2>1. Cliff + Linear Vesting &amp; Fair DAO Clawback</h2>
+      <p class="desc">Allocation: <b>100,000 Tokens</b> · Start: <code>3,300,000</code> · 25% Cliff: <code>3,310,000</code> · Full Vest: <code>3,340,000</code>.</p>
+      <label>Current Block Height: <b id="hLbl">3,320,000 (50% Elapsed)</b></label>
+      <input id="hSlide" type="range" min="3300000" max="3345000" step="1000" value="3320000" oninput="renderV()" />
+      <div class="bar"><div class="b-claimed" id="bc"></div><div class="b-earned" id="be"></div><div class="b-locked" id="bl"></div></div>
+      <div class="box" id="vBox"></div>
+      <div class="row">
+        <button class="btn ok" onclick="claimV()">Beneficiary: Claim Earned</button>
+        <button class="btn warn" onclick="clawbackV(false)">DAO: Fair Unvested Clawback</button>
+        <button class="btn bad" onclick="clawbackV(true)">Attack: Greedy DAO Steals Earned</button>
+        <button class="btn sec" onclick="resetV()">Reset</button>
+      </div>
+      <div class="console" id="vLog"></div>
+    </section>
+
+    <section class="panel">
+      <h2>2. 2-of-3 Milestone Grant Escrow (60 ERG / 3 Tranches)</h2>
+      <p class="desc">Each milestone unlocks strictly <b>20 ERG</b> on 2-of-3 reviewer signatures + a 32-byte deliverable hash. Past deadline, anyone returns remaining funds to the DAO with 0 signatures!</p>
+      <div class="box" id="gBox"></div>
+      <div class="row">
+        <button class="btn ok" onclick="releaseMs(2)">2-of-3 Committee: Release Milestone</button>
+        <button class="btn bad" onclick="releaseMs(1)">Attack: Only 1-of-3 Reviewer Signs</button>
+        <button class="btn" onclick="daoRefund()">Past Deadline: 0-Sig DAO Recovery</button>
+        <button class="btn sec" onclick="resetG()">Reset</button>
+      </div>
+      <div class="console" id="gLog"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Open-Source Reference Lab · <a href="https://github.com/a-shannon/ergo-token-vesting">github.com/a-shannon/ergo-token-vesting</a> · <a href="https://a-shannon.github.io/">All Ergo Sigma v6 Labs</a> · MIT License
+</footer>
+
+<script>
+const START = 3300000, CLIFF = 3310000, END = 3340000, TOTAL = 100000;
+let claimed = 25000, vOpen = true;
+
+function log(id, m, c='infot') { const d=document.createElement('div'); d.className=c; d.textContent=m; document.getElementById(id).prepend(d); }
+function calcV() {
+  const h = Number(document.getElementById('hSlide').value);
+  const vested = h < CLIFF ? 0 : (h >= END ? TOTAL : Math.floor(TOTAL * (h - START) / (END - START)));
+  const claimable = Math.max(0, vested - claimed);
+  const unvested = TOTAL - vested;
+  return { h, vested, claimable, unvested };
+}
+function renderV() {
+  const { h, vested, claimable, unvested } = calcV();
+  const pct = Math.min(100, Math.round((h - START) / (END - START) * 100));
+  document.getElementById('hLbl').textContent = `${h.toLocaleString()} (${pct}% Elapsed · ${h < CLIFF ? 'BEFORE CLIFF!' : 'POST-CLIFF'})`;
+  document.getElementById('bc').style.width = (claimed / TOTAL * 100) + '%';
+  document.getElementById('be').style.width = (claimable / TOTAL * 100) + '%';
+  document.getElementById('bl').style.width = (unvested / TOTAL * 100) + '%';
+  document.getElementById('vBox').innerHTML =
+    `Status: <b>${vOpen ? 'ACTIVE' : 'CLOSED'}</b> · Claimed (blue): <b>${claimed.toLocaleString()}</b> · Earned Claimable (green): <b>${claimable.toLocaleString()}</b> · Unvested (gray): <b>${unvested.toLocaleString()}</b>`;
+}
+function claimV() {
+  if (!vOpen) return;
+  const { h, claimable } = calcV();
+  if (claimable <= 0) { log('vLog', `[REJECTED] At HEIGHT=${h}, claimable = 0 (${h < CLIFF ? 'hard cliff not reached!' : 'already claimed up to current block'}).`, 'badt'); return; }
+  claimed += claimable;
+  if (claimed >= TOTAL) vOpen = false;
+  log('vLog', `[mode=0L · proveDlog(beneficiary) ✔] Claimed ${claimable.toLocaleString()} vested tokens! BlockCost = 717 (0.07%).`, 'okt');
+  renderV();
+}
+function clawbackV(greedy) {
+  if (!vOpen) return;
+  const { claimable, unvested } = calcV();
+  if (greedy) {
+    log('vLog', `[REJECTED] Greedy DAO tried to sweep ${claimable.toLocaleString()} earned + ${unvested.toLocaleString()} unvested tokens! Contract forces OUTPUTS(0) >= ${claimable.toLocaleString()} to beneficiaryPayHash (R4=SELF.id)!`, 'badt');
+    return;
+  }
+  vOpen = false;
+  log('vLog', `[mode=1L · Fair DAO Clawback ✔] Paid ${claimable.toLocaleString()} earned tokens atomically to Beneficiary (R4=SELF.id) & reclaimed ${unvested.toLocaleString()} unvested to DAO. BlockCost = 635 (0.06%).`, 'warnt');
+  renderV();
+}
+function resetV() { claimed = 0; vOpen = true; document.getElementById('hSlide').value = 3320000; document.getElementById('vLog').innerHTML = ''; renderV(); }
+
+let msDone = 0, gOpen = true;
+function renderG() {
+  document.getElementById('gBox').innerHTML =
+    `Status: <b>${gOpen ? 'ACTIVE' : 'CLOSED'}</b> · Milestones Released: <b>${msDone} / 3</b> · Remaining Vault: <b>${(3 - msDone) * 20} ERG</b>`;
+}
+function releaseMs(sigs) {
+  if (!gOpen) return;
+  if (sigs < 2) { log('gLog', '[REJECTED] Only 1-of-3 reviewer signed! atLeast(2, reviewers.map(proveDlog)) requires >= 2 approvals.', 'badt'); return; }
+  msDone += 1;
+  if (msDone >= 3) gOpen = false;
+  log('gLog', `[mode=0L · 2-of-3 Committee ✔] Released Milestone #${msDone} (20 ERG + 32B deliverable proof R5). BlockCost = 1,453 (0.15%).`, 'okt');
+  renderG();
+}
+function daoRefund() {
+  if (!gOpen) return;
+  const rem = (3 - msDone) * 20;
+  gOpen = false;
+  log('gLog', `[mode=1L · 0-Sig Abandoned Recovery ✔] Past deadline! Returned remaining ${rem} ERG to DAO (R4=SELF.id). Proof = 0 B | BlockCost = 144 (0.01%).`, 'infot');
+  renderG();
+}
+function resetG() { msDone = 0; gOpen = true; document.getElementById('gLog').innerHTML = ''; renderG(); }
+renderV();
+renderG();
+</script>
+</body>
+</html>

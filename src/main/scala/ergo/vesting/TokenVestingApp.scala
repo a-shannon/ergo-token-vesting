@@ -33,6 +33,7 @@ object TokenVestingApp {
     )
     specs.foreach { case (name, (tree, bytes)) =>
       println(f"  [$name%-24s] ErgoTree = ${bytes.length}%4d B | Mainnet P2S: ${TokenVestingContracts.p2sAddress(tree, mainnet = true).take(28)}...")
+      println(s"    ErgoTreeHex: ${Base16.encode(bytes)}")
     }
   }
 

@@ -59,10 +59,10 @@
       Drag the block-height slider across a 100,000-token schedule (25% cliff, linear unlock) and test why a revocable DAO clawback can NEVER steal already-earned tokens—plus simulate a 2-of-3 committee milestone grant escrow with 0-sig abandoned recovery.
     </p>
     <div class="metrics">
-      <div class="metric"><div class="k">CliffLinearVestingVault</div><div class="v">598 B · 0.07%</div><div class="s">Hard cliff + exact BigInt linear release</div></div>
-      <div class="metric"><div class="k">Fair DAO Clawback</div><div class="v">635 cost (0.06%)</div><div class="s">100% earned tokens forced to user!</div></div>
-      <div class="metric"><div class="k">MilestoneGrantEscrow</div><div class="v">501 B · 0.15%</div><div class="s">2-of-3 committee + 32B proof hash</div></div>
-      <div class="metric"><div class="k">Abandoned DAO Refund</div><div class="v">144 cost (0.01%)</div><div class="s">0 B proof (0 signatures!)</div></div>
+      <div class="metric"><div class="k">CliffLinearVestingVault</div><div class="v">816 B · 0.10%</div><div class="s">Hard cliff + exact BigInt linear release</div></div>
+      <div class="metric"><div class="k">Fair DAO Clawback</div><div class="v">836 cost (0.08%)</div><div class="s">100% earned tokens forced to user!</div></div>
+      <div class="metric"><div class="k">MilestoneGrantEscrow</div><div class="v">829 B · 0.21%</div><div class="s">2-of-3 committee + 32B proof hash</div></div>
+      <div class="metric"><div class="k">Abandoned DAO Refund</div><div class="v">239 cost (0.02%)</div><div class="s">0 B proof · solo INPUTS.size == 1</div></div>
     </div>
   </div>
 </header>
@@ -132,7 +132,7 @@ function claimV() {
   if (claimable <= 0) { log('vLog', `[REJECTED] At HEIGHT=${h}, claimable = 0 (${h < CLIFF ? 'hard cliff not reached!' : 'already claimed up to current block'}).`, 'badt'); return; }
   claimed += claimable;
   if (claimed >= TOTAL) vOpen = false;
-  log('vLog', `[mode=0L · proveDlog(beneficiary) ✔] Claimed ${claimable.toLocaleString()} vested tokens! BlockCost = 717 (0.07%).`, 'okt');
+  log('vLog', `[mode=0L · proveDlog(beneficiary) ✔] Claimed ${claimable.toLocaleString()} vested tokens! BlockCost = 959 (0.10%).`, 'okt');
   renderV();
 }
 function clawbackV(greedy) {
@@ -143,7 +143,7 @@ function clawbackV(greedy) {
     return;
   }
   vOpen = false;
-  log('vLog', `[mode=1L · Fair DAO Clawback ✔] Paid ${claimable.toLocaleString()} earned tokens atomically to Beneficiary (R4=SELF.id) & reclaimed ${unvested.toLocaleString()} unvested to DAO. BlockCost = 635 (0.06%).`, 'warnt');
+  log('vLog', `[mode=1L · Fair DAO Clawback ✔] Paid ${claimable.toLocaleString()} earned tokens atomically to Beneficiary (R4=SELF.id) & reclaimed ${unvested.toLocaleString()} unvested to DAO. BlockCost = 836 (0.08%).`, 'warnt');
   renderV();
 }
 function resetV() { claimed = 0; vOpen = true; document.getElementById('hSlide').value = 3320000; document.getElementById('vLog').innerHTML = ''; renderV(); }
@@ -158,14 +158,14 @@ function releaseMs(sigs) {
   if (sigs < 2) { log('gLog', '[REJECTED] Only 1-of-3 reviewer signed! atLeast(2, reviewers.map(proveDlog)) requires >= 2 approvals.', 'badt'); return; }
   msDone += 1;
   if (msDone >= 3) gOpen = false;
-  log('gLog', `[mode=0L · 2-of-3 Committee ✔] Released Milestone #${msDone} (20 ERG + 32B deliverable proof R5). BlockCost = 1,453 (0.15%).`, 'okt');
+  log('gLog', `[mode=0L · 2-of-3 Committee ✔] Released Milestone #${msDone} (20 ERG + 32B deliverable proof R5). BlockCost = 2,120 (0.21%).`, 'okt');
   renderG();
 }
 function daoRefund() {
   if (!gOpen) return;
   const rem = (3 - msDone) * 20;
   gOpen = false;
-  log('gLog', `[mode=1L · 0-Sig Abandoned Recovery ✔] Past deadline! Returned remaining ${rem} ERG to DAO (R4=SELF.id). Proof = 0 B | BlockCost = 144 (0.01%).`, 'infot');
+  log('gLog', `[mode=1L · 0-Sig Abandoned Recovery ✔] Past deadline! Returned remaining ${rem} ERG to DAO (solo INPUTS==1, R4=SELF.id). Proof = 0 B | BlockCost = 239 (0.02%).`, 'infot');
   renderG();
 }
 function resetG() { msDone = 0; gOpen = true; document.getElementById('gLog').innerHTML = ''; renderG(); }
